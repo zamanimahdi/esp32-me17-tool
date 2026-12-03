@@ -1,0 +1,6 @@
+{
+  "// comment": "Open this folder in VS Code and install the recommended PlatformIO IDE extension to build, flash, and monitor the ME17 tool.",
+  "recommendations": [
+    "platformio.platformio-ide"
+  ]
+}

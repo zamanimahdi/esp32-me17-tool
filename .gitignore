@@ -1,0 +1,7 @@
+# PlatformIO build output and downloaded libraries
+.pio/
+
+# Editor / OS cruft
+.DS_Store
+Thumbs.db
+*.swp

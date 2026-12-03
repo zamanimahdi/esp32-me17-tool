@@ -1,0 +1,102 @@
+/* ME17 ECU Tool -- UI styles. Plain CSS, editable; served from LittleFS. */
+:root {
+  --bg: #0f1419;
+  --card: #1a222c;
+  --card2: #222c38;
+  --fg: #e6edf3;
+  --muted: #8b98a5;
+  --accent: #3b82f6;
+  --accent2: #2563eb;
+  --danger: #ef4444;
+  --danger2: #b91c1c;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --border: #2d3844;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 15px; line-height: 1.45;
+}
+header {
+  padding: 16px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--bg); z-index: 10;
+}
+h1 { margin: 0 0 10px; font-size: 20px; }
+h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+
+.status-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+  padding: 3px 10px; border-radius: 999px; font-size: 12px;
+  background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+}
+.pill.on  { background: #0d3320; color: var(--ok); border-color: #14532d; }
+.pill.off { background: #2a1416; color: var(--danger); border-color: #4c1d1d; }
+.pill.warn{ background: #332506; color: var(--warn); border-color: #5a3d0a; }
+
+.warning {
+  margin: 14px 16px; padding: 12px 14px; border-radius: 10px;
+  background: #332506; border: 1px solid #5a3d0a; color: #fde68a; font-size: 14px;
+}
+
+main {
+  max-width: 820px; margin: 0 auto; padding: 8px 16px 40px;
+  display: grid; gap: 16px;
+}
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px;
+}
+.row {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px;
+}
+label { font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+label.inline { color: var(--fg); }
+select, input[type=text] {
+  background: var(--card2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 9px; font-size: 14px;
+}
+input[type=text] { width: 140px; }
+
+button {
+  background: var(--card2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: var(--accent2); border-color: var(--accent2); }
+button.primary:hover:not(:disabled) { background: var(--accent); }
+button.danger { background: var(--danger2); border-color: var(--danger2); }
+button.danger:hover:not(:disabled) { background: var(--danger); }
+
+.file-label input { display: none; }
+.file-label { cursor: pointer; padding: 8px 14px; border: 1px dashed var(--border); border-radius: 8px; }
+.file-label:hover { border-color: var(--accent); }
+
+.hint { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.hint code, h2 code { background: var(--card2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.danger-text { color: #fca5a5; }
+.sub { font-size: 12px; color: var(--muted); font-weight: normal; }
+input[type=text].wide { width: 320px; max-width: 100%; }
+.ind { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #2a1416; color: var(--danger); border: 1px solid #4c1d1d; }
+.ind.on { background: #0d3320; color: var(--ok); border-color: #14532d; }
+
+.progress {
+  position: relative; height: 18px; background: var(--card2);
+  border-radius: 9px; overflow: hidden; margin-top: 6px;
+}
+.progress .bar { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.progress span { position: absolute; right: 8px; top: 0; font-size: 11px; line-height: 18px; color: var(--fg); }
+
+.log-card pre.log {
+  background: #0a0e13; border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px; height: 280px; overflow: auto; margin: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap;
+}
+.log .tx  { color: #93c5fd; }
+.log .rx  { color: #86efac; }
+.log .err { color: #fca5a5; }
+.log .key { color: #fcd34d; }
+
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 16px; }

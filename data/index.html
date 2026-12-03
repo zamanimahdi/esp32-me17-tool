@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ME17 ECU Tool</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <h1>Bosch ME17 IKCO &mdash; ECU Tool</h1>
+    <div id="statusBar" class="status-bar">
+      <span class="pill" id="pillConn">disconnected</span>
+      <span class="pill" id="pillDump">no dump</span>
+      <span class="pill" id="pillProto">protocol: ?</span>
+      <span class="pill" id="pillState">idle</span>
+    </div>
+  </header>
+
+  <!-- Prominent, un-dismissable safety warning. -->
+  <div class="warning">
+    &#9888; <strong>Bench use only.</strong> Writing a wrong or corrupt image can
+    permanently <strong>brick the ECU</strong>. Read and keep a backup dump first.
+    Writing is disabled until the CAN/UDS protocol constants are confirmed.
+  </div>
+
+  <main>
+    <!-- 1. Connect -->
+    <section class="card">
+      <h2>1 &middot; Connect</h2>
+      <div class="row">
+        <label>CAN bitrate
+          <select id="bitrate">
+            <option value="125">125 kbit/s</option>
+            <option value="250">250 kbit/s</option>
+            <option value="500" selected>500 kbit/s</option>
+            <option value="1000">1 Mbit/s</option>
+          </select>
+        </label>
+        <button id="btnConnect" class="primary">Connect</button>
+        <button id="btnDisconnect">Disconnect</button>
+      </div>
+      <p class="hint">Only starts the CAN driver at the chosen bitrate &mdash; the
+        ECU is not contacted yet. The first real exchange is Read, which unlocks
+        with 27 81. A silent TesterPresent keepalive runs only while idle.</p>
+    </section>
+
+    <!-- 2. Read -->
+    <section class="card">
+      <h2>2 &middot; Read dump</h2>
+      <div class="row">
+        <button id="btnRead" class="primary">Read from ECU</button>
+        <button id="btnDownload">Download dump</button>
+        <label class="file-label">Upload dump
+          <input type="file" id="fileUpload" accept=".bin,application/octet-stream" />
+        </label>
+      </div>
+      <div class="progress"><div class="bar" id="readBar"></div><span id="readPct"></span></div>
+      <p class="hint">Read the full 1.5&nbsp;MB image, download it as a backup,
+        or upload a dump read elsewhere to tune it here.</p>
+    </section>
+
+    <!-- 3. Tune -->
+    <section class="card">
+      <h2>3 &middot; Tune (in RAM)</h2>
+      <div class="row">
+        <button id="btnO2">O2 Off</button>
+        <button id="btnMisfire">Misfire Fix</button>
+      </div>
+      <div class="row">
+        <label>DTC code
+          <input type="text" id="dtcCode" placeholder="e.g. 0x0036" value="0x0036" />
+        </label>
+        <button id="btnDtc">Remove DTC</button>
+      </div>
+      <div class="row">
+        <button id="btnDownloadTuned">Download tuned dump</button>
+        <button id="btnChecksum">Fix checksum</button>
+      </div>
+      <p class="hint">Transforms apply to the in-RAM dump. Download to save, or
+        write back in step&nbsp;4.</p>
+    </section>
+
+    <!-- 4. Write -->
+    <section class="card">
+      <h2>4 &middot; Write back</h2>
+      <div class="row">
+        <button id="btnWrite" class="danger">Flash to ECU</button>
+      </div>
+      <div class="progress"><div class="bar" id="writeBar"></div><span id="writePct"></span></div>
+      <p class="hint danger-text">Irreversible. Erases and reprograms the ECU.
+        Disabled until protocol constants are confirmed.</p>
+    </section>
+
+    <!-- Bench setup: runtime values the WRITE path needs -->
+    <section class="card">
+      <h2>Bench setup <span class="sub">(required to unlock WRITE)</span></h2>
+      <p class="hint">These are captured on the bench and are not part of the
+        reverse-engineering. WRITE stays blocked until all three are present
+        <strong>and</strong> the firmware is built with
+        <code>ME17_PROTOCOL_CONFIRMED 1</code>. The AES key alone also unlocks
+        READ.</p>
+
+      <div class="row">
+        <label>AES-128 key (hex, 16 bytes)
+          <input type="text" id="aesKey" class="wide" placeholder="00112233445566778899AABBCCDDEEFF" />
+        </label>
+        <button id="btnAesKey">Set key</button>
+        <span class="ind" id="indAes">not set</span>
+      </div>
+
+      <div class="row">
+        <label>Sector table
+          <input type="text" id="sectors" class="wide" placeholder="0x20000-0x30000,0x30000-0x40000" />
+        </label>
+        <button id="btnSectors">Set sectors</button>
+        <span class="ind" id="indSectors">0</span>
+      </div>
+
+      <div class="row">
+        <label class="file-label">Upload FWSBECUSEC10 stub
+          <input type="file" id="stubUpload" accept=".bin,application/octet-stream" />
+        </label>
+        <label class="inline"><input type="checkbox" id="stubDeob" checked /> de-obfuscate (XOR 0xFF)</label>
+        <span class="ind" id="indStub">not loaded</span>
+      </div>
+      <p class="hint">Grab <code>FWSBECUSEC10</code> from the mup install; leave
+        de-obfuscate ticked (the on-disk blob is XOR-0xFF obfuscated).</p>
+    </section>
+
+    <!-- Live log -->
+    <section class="card log-card">
+      <h2>Live log</h2>
+      <div class="row">
+        <button id="btnClearLog">Clear</button>
+        <label class="inline"><input type="checkbox" id="autoscroll" checked /> auto-scroll</label>
+      </div>
+      <pre id="log" class="log"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <span>ME17 ECU Tool &middot; ESP32-WROVER &middot; CAN/UDS</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
